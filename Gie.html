@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gie Photobooth ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#d987a5;--deep:#9f526f;--cream:#fffaf5;--blush:#f9e8ed;--ink:#493b40;--muted:#927e85;--line:#efd8df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px 45px;color:var(--ink);font-family:"DM Sans",sans-serif;background:radial-gradient(circle at 10% 15%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#f8e5eb,#fff7f0 55%,#f6e4e9);background-size:34px 34px,auto}
+.page{width:min(1000px,100%);margin:auto}
+header{text-align:center;margin:8px 0 25px}
+.eyebrow{display:inline-block;border:1px solid var(--line);background:#fff9;color:var(--deep);border-radius:99px;padding:7px 14px;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+h1{font:600 clamp(38px,7vw,64px)/1.08 "Playfair Display",serif;margin:14px 0 8px;color:#75495b;letter-spacing:-1.5px}
+.subtitle{color:var(--muted);margin:0;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:22px;align-items:start}
+.card{background:#fffaf2ef;border:1px solid white;border-radius:25px;padding:20px;box-shadow:0 14px 40px #a96d8020}
+h2{font:600 23px "Playfair Display",serif;margin:0 0 5px;color:#75495b}
+.hint{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+.camera{position:relative;overflow:hidden;background:#2b2227;border-radius:19px;aspect-ratio:4/3;display:grid;place-items:center;border:5px solid white;box-shadow:0 5px 18px #74475b20}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.placeholder{color:#f9e8ed;text-align:center;padding:20px}
+.placeholder b{font-size:42px;display:block;margin-bottom:10px}
+#countdown{position:absolute;inset:0;display:none;place-items:center;color:white;font-size:100px;font-weight:700;text-shadow:0 4px 20px #0008;background:#0002}
+.controls,.filters{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+button{border:0;border-radius:99px;padding:11px 16px;font:600 13px "DM Sans",sans-serif;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{color:white;background:linear-gradient(135deg,#d987a5,#b96d89);box-shadow:0 5px 13px #c77f982c}
+.secondary,.chip{color:var(--deep);background:#f8e7ed;border:1px solid var(--line)}
+.ghost{color:var(--muted);background:transparent;border:1px solid var(--line)}
+.chip{padding:8px 12px;font-size:11px;background:white;color:var(--muted)}
+.chip.active{background:#f4dce5;color:var(--deep);border-color:#e5b8c8}
+.status{min-height:20px;margin:12px 2px 0;color:var(--muted);font-size:12px}
+.strip-area{display:flex;flex-direction:column;align-items:center}
+.strip{width:min(250px,100%);background:white;padding:13px 13px 17px;box-shadow:0 9px 25px #7b52601c;border:1px solid #f1e5e8;transform:rotate(1deg)}
+.strip-title{font:600 20px "Playfair Display",serif;color:#855468;text-align:center;margin:2px 0 3px}
+.date{text-align:center;font-size:9px;letter-spacing:2px;color:#ad8796;margin-bottom:10px}
+.slots{display:grid;gap:7px}
+.slot{aspect-ratio:4/3;background:#f8edf0;overflow:hidden;display:grid;place-items:center;color:#bd9aa7;font-size:11px}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.strip-foot{text-align:center;font:11px "Playfair Display",serif;color:#a77c8c;margin-top:12px}
+.note{color:var(--muted);font-size:11px;line-height:1.6;margin:15px 0 0}
+footer{text-align:center;color:#a88995;font-size:11px;margin-top:25px}
+@media(max-width:760px){body{padding:22px 13px 35px}.layout{grid-template-columns:1fr}.card{padding:16px}.strip{width:min(260px,78%)}}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+<span class="eyebrow">♡ a little moment to keep ♡</span>
+<h1>Gie Photobooth</h1>
+<p class="subtitle">take a breath, smile, and keep the memory.</p>
+</header>
+
+<section class="layout">
+<div class="card">
+<h2>Your camera</h2>
+<p class="hint">Izinkan akses kamera, pilih filter, lalu ambil empat foto dengan countdown otomatis.</p>
+<div class="camera">
+<div class="placeholder" id="placeholder">
+<b>♡</b><strong>Your photo moment starts here</strong><br>
+<small>Tekan “Start camera” untuk memulai</small>
+</div>
+<video id="video" autoplay playsinline muted></video>
+<div id="countdown">3</div>
+</div>
+
+<div class="filters">
+<button class="chip active" data-filter="none">Original</button>
+<button class="chip" data-filter="warm">Warm</button>
+<button class="chip" data-filter="soft">Soft</button>
+<button class="chip" data-filter="pink">Rosy</button>
+<button class="chip" data-filter="mono">B&W</button>
+</div>
+
+<div class="controls">
+<button class="primary" id="start">♡ Start camera</button>
+<button class="secondary" id="shoot" disabled>Take 4 photos</button>
+<button class="ghost" id="reset">Retake / reset</button>
+</div>
+<p class="status" id="status">Camera belum dinyalakan.</p>
+<p class="note">Gunakan Live Server di VS Code agar browser bisa meminta izin kamera. Pastikan kamera tidak sedang dipakai aplikasi lain.</p>
+</div>
+
+<div class="card">
+<h2>Your photo strip</h2>
+<p class="hint">Empat foto akan tersusun menjadi satu strip yang bisa kamu simpan.</p>
+<div class="strip-area">
+<div class="strip" id="strip">
+<div class="strip-title">Gie Photobooth ♡</div>
+<div class="date" id="date"></div>
+<div class="slots" id="slots">
+<div class="slot">photo 01</div>
+<div class="slot">photo 02</div>
+<div class="slot">photo 03</div>
+<div class="slot">photo 04</div>
+</div>
+<div class="strip-foot">made with love · ♡</div>
+</div>
+<div class="controls">
+<button class="primary" id="download" disabled>Download photo strip ↓</button>
+</div>
+</div>
+<p class="note">Foto diproses di browser pada perangkatmu. Tidak ada fitur upload ke server.</p>
+</div>
+</section>
+<footer>GIE PHOTOBOOTH · made for little memories ♡</footer>
+</main>
+
+<canvas id="canvas" hidden></canvas>
+
+<script>
+const $=id=>document.getElementById(id),
+video=$("video"),canvas=$("canvas"),ctx=canvas.getContext("2d");
+
+let stream=null,photos=[],filter="none";
+
+const filters={
+none:"none",
+warm:"sepia(.22) saturate(1.18) brightness(1.04)",
+soft:"saturate(.82) brightness(1.08) contrast(.92)",
+pink:"sepia(.12) hue-rotate(305deg) saturate(1.12) brightness(1.06)",
+mono:"grayscale(1) contrast(1.05)"
+};
+
+$("date").textContent=new Date().toLocaleDateString("id-ID",{
+day:"2-digit",month:"short",year:"numeric"
+}).toUpperCase();
+
+function status(t){$("status").textContent=t}
+
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+filter=b.dataset.filter;
+document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));
+video.style.filter=filters[filter];
+});
+
+$("start").onclick=async()=>{
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:"user"},audio:false
+});
+video.srcObject=stream;
+video.style.display="block";
+$("placeholder").style.display="none";
+$("shoot").disabled=false;
+$("start").textContent="✓ Camera on";
+status("Kamera siap! Pilih filter lalu ambil foto.");
+}catch(e){
+console.error(e);
+status("Kamera belum bisa dibuka. Izinkan Camera permission di browser, lalu coba lagi.");
+}
+};
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function capture(){
+let w=video.videoWidth,h=video.videoHeight;
+if(!w||!h)throw Error("Camera not ready");
+canvas.width=w;
+canvas.height=h;
+ctx.save();
+ctx.translate(w,0);
+ctx.scale(-1,1);
+ctx.filter=filters[filter];
+ctx.drawImage(video,0,0,w,h);
+ctx.restore();
+ctx.filter="none";
+return canvas.toDataURL("image/jpeg",.92);
+}
+
+function render(){
+let slots=$("slots");
+slots.innerHTML="";
+for(let i=0;i<4;i++){
+let s=document.createElement("div");
+s.className="slot";
+if(photos[i]){
+let im=new Image();
+im.src=photos[i];
+im.alt="Foto "+(i+1);
+s.append(im);
+}else s.textContent="photo 0"+(i+1);
+slots.append(s);
+}
+}
+
+$("shoot").onclick=async()=>{
+if(!stream)return;
+$("shoot").disabled=true;
+$("start").disabled=true;
+photos=[];
+render();
+try{
+for(let i=0;i<4;i++){
+status(`Bersiap untuk foto ${i+1} dari 4...`);
+for(let n=3;n>0;n--){
+$("countdown").textContent=n;
+$("countdown").style.display="grid";
+await wait(800);
+}
+$("countdown").textContent="♡";
+await wait(250);
+$("countdown").style.display="none";
+photos.push(await capture());
+render();
+status(`Foto ${i+1} dari 4 berhasil diambil!`);
+await wait(650);
+}
+status("Selesai! Photo strip kamu sudah siap ♡");
+$("download").disabled=false;
+}catch(e){
+console.error(e);
+status("Ada kendala saat mengambil foto. Coba lagi.");
+}finally{
+$("countdown").style.display="none";
+$("shoot").disabled=false;
+$("start").disabled=false;
+}
+};
+
+$("reset").onclick=()=>{
+photos=[];
+render();
+$("download").disabled=true;
+status(stream?"Siap mengambil foto lagi!":"Camera belum dinyalakan.");
+};
+
+$("download").onclick=async()=>{
+if(photos.length!==4)return;
+
+const imgs=await Promise.all(photos.map(src=>new Promise((res,rej)=>{
+let im=new Image();
+im.onload=()=>res(im);
+im.onerror=rej;
+im.src=src;
+})));
+
+let out=document.createElement("canvas"),
+c=out.getContext("2d"),
+w=720,ph=405,g=20,p=38,head=115,foot=90;
+
+out.width=w;
+out.height=p*2+head+ph*4+g*3+foot;
+c.fillStyle="#fffaf5";
+c.fillRect(0,0,out.width,out.height);
+
+c.textAlign="center";
+c.fillStyle="#75495b";
+c.font="bold 43px Georgia";
+c.fillText("Gie Photobooth ♡",w/2,p+52);
+
+c.fillStyle="#ad8796";
+c.font="18px Arial";
+c.fillText($("date").textContent,w/2,p+85);
+
+let y=p+head;
+imgs.forEach(im=>{
+let scale=Math.max(w/im.width,ph/im.height),
+sw=w/scale,sh=ph/scale;
+c.save();
+c.translate(w,0);
+c.scale(-1,1);
+c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,y,w,ph);
+c.restore();
+y+=ph+g;
+});
+
+c.fillStyle="#a77c8c";
+c.font="22px Georgia";
+c.fillText("made with love · ♡",w/2,out.height-32);
+
+let a=document.createElement("a");
+a.download="gie-photobooth-strip.jpg";
+a.href=out.toDataURL("image/jpeg",.94);
+a.click();
+};
+
+window.addEventListener("beforeunload",()=>{
+stream&&stream.getTracks().forEach(t=>t.stop());
+});
+</script>
+</body>
+</html>
